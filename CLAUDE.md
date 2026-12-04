@@ -32,3 +32,5 @@ python3 gerar/gerar_painel.py --xlsx <Relatorio_Rastreamento_Alertasenotificacoe
 ## Mudanças
 - Visual em `gerar/modelo.html` (dados em `__DADOS__`); cálculo em `gerar/gerar_painel.py`.
 - Depois de mudar, regenere o `index.html`, confira a página no navegador e faça commit e push.
+
+- Central COA (04/12/2026): o painel também aparece na Central COA, menu Relatórios › Excessos. Depois de gerar e fazer push aqui, rode `python3 consumo/sincronizar.py excessos` dentro de `centralcoa-crvmg.github.io` (repositório centralcoa-crvmg/centralcoa-crvmg.github.io) e faça commit e push lá (pasta `consumo/excessos/`).
