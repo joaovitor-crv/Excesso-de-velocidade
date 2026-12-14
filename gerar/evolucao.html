@@ -127,12 +127,13 @@ function render(){
    if(r.r)s+=`<rect x="${x}" y="${y(r.r)}" width="${bw}" height="${base-y(r.r)}" fill="var(--rod)"/>`;
    if(r.z)s+=`<rect x="${x}" y="${y(t)}" width="${bw}" height="${y(r.r)-y(t)}" fill="var(--terra)"/>`;
    s+=`<text x="${cx}" y="${y(t)-5}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${NF(0)(t)}</text>`;
-   s+=`<text x="${cx}" y="${base+15}" text-anchor="middle" font-size="11" fill="var(--ink)">${dm(r.d)}</text><text x="${cx}" y="${base+28}" text-anchor="middle" font-size="10" fill="${dom?'var(--bad)':'var(--muted)'}" font-weight="${dom?700:400}">${WD[wd(r.d)]}</text>`;
+   s+=`<text x="${cx}" y="${base+15}" text-anchor="middle" font-size="${band<34?9.5:11}" fill="var(--ink)">${dm(r.d)}</text><text x="${cx}" y="${base+28}" text-anchor="middle" font-size="10" fill="${dom?'var(--bad)':'var(--muted)'}" font-weight="${dom?700:400}">${WD[wd(r.d)]}</text>`;
    s+=`<rect class="hit" data-i="${i}" x="${l+i*band}" y="${y0-10}" width="${band}" height="${base-y0+40}" fill="transparent"/>`});
   SEMS.forEach(sm=>{const i0=DIAS.indexOf(sm.ds[0]),i1=DIAS.indexOf(sm.ds.at(-1)),x1=l+i0*band,x2=l+(i1+1)*band,md=S[sm.k].md;
    if(i0)s+=`<line x1="${x1}" x2="${x1}" y1="${y0-14}" y2="${base+30}" stroke="#8a93a6" stroke-dasharray="2 3"/>`;
    s+=`<line x1="${x1+4}" x2="${x2-4}" y1="${y(md)}" y2="${y(md)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-   s+=`<text x="${(x1+x2)/2}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--navy)">${sm.lab} · ${sm.per}${sm.parcial?' (em andamento)':''} · média ${NF(0)(md)}/dia</text>`});
+   const wpx=x2-x1,rot=wpx>=300?`${sm.lab} · ${sm.per}${sm.parcial?' (em andamento)':''} · média ${NF(0)(md)}/dia`:wpx>=175?`${sm.lab} · média ${NF(0)(md)}/dia`:wpx>=70?`Sem. ${sm.k+1}`:`S${sm.k+1}`;
+   s+=`<text x="${(x1+x2)/2}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--navy)"><title>${sm.lab} · ${sm.per}${sm.parcial?' (em andamento)':''} · média ${NF(0)(md)}/dia</title>${rot}</text>`});
   box.innerHTML=s+'</svg>';
   box.querySelectorAll('.hit').forEach(h=>{const r=rows[+h.dataset.i];h.addEventListener('mousemove',ev=>T(ev,`<b>${WDL[wd(r.d)]}, ${dm(r.d)}</b><br>${NF(0)(r.r+r.z)} excessos<br>Rodovia ${NF(0)(r.r)} · Estrada de terra ${NF(0)(r.z)}`));h.addEventListener('mouseleave',()=>T())})})();
  /* por grupo, linhas */
@@ -140,7 +141,8 @@ function render(){
   const v=G.map(g=>DIAS.map(d=>L.filter(e=>e.d===d&&e.g===g).length));const M=Math.max(1,...v.flat());const band=(W-l-10)/DIAS.length,x=i=>l+band*i+band/2,y=n=>base-n/M*(base-y0);
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Excessos por grupo por dia">`;
   [0,.5,1].forEach(f=>{const n=Math.round(M*f);s+=`<line x1="${l}" x2="${W-6}" y1="${y(n)}" y2="${y(n)}" stroke="#eef0f4"/><text x="${l-6}" y="${y(n)+4}" text-anchor="end" font-size="10.5" fill="var(--muted)">${n}</text>`});
-  DIAS.forEach((d,i)=>{s+=`<text x="${x(i)}" y="${base+15}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${dm(d)}</text><text x="${x(i)}" y="${base+27}" text-anchor="middle" font-size="9.5" fill="${wd(d)===0?'var(--bad)':'var(--muted)'}">${WD[wd(d)]}</text>`});
+  const passo=Math.max(1,Math.ceil(34/band));
+  DIAS.forEach((d,i)=>{if(i%passo&&i!==DIAS.length-1)return;s+=`<text x="${x(i)}" y="${base+15}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${dm(d)}</text><text x="${x(i)}" y="${base+27}" text-anchor="middle" font-size="9.5" fill="${wd(d)===0?'var(--bad)':'var(--muted)'}">${WD[wd(d)]}</text>`});
   G.forEach((g,k)=>{s+=`<polyline fill="none" stroke="${COR[g]}" stroke-width="2.5" points="${v[k].map((n,i)=>x(i)+','+y(n)).join(' ')}"/>`;v[k].forEach((n,i)=>{s+=`<circle cx="${x(i)}" cy="${y(n)}" r="3.5" fill="${COR[g]}"/>`});
    const n=v[k].at(-1);s+=`<text x="${x(DIAS.length-1)+6}" y="${y(n)+4}" font-size="11" font-weight="700" fill="${COR[g]}">${n}</text>`});
   DIAS.forEach((d,i)=>{s+=`<rect class="hit" data-i="${i}" x="${l+band*i}" y="0" width="${band}" height="${base}" fill="transparent"/>`});
